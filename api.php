@@ -47,19 +47,37 @@ function initializeDatabase($conn) {
         FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
     )";
     
- 
+    // Leaderboard table
+    $leaderboardTable = "CREATE TABLE IF NOT EXISTS leaderboard (
+        id INT(11) AUTO_INCREMENT PRIMARY KEY,
+        user_id INT(11) NOT NULL,
+        username VARCHAR(50) NOT NULL,
+        score INT(11) NOT NULL,
+        stage INT(11) NOT NULL,
+        game_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    )";
     
     $conn->query($usersTable);
     $conn->query($scoresTable);
-    
+    $conn->query($leaderboardTable);
 }
 
 // Handle different API actions
 $action = isset($_GET['action']) ? $_GET['action'] : 'get_question';
 
 switch($action) {
+    case 'register':
+        handleRegistration();
+        break;
+    case 'login':
+        handleLogin();
+        break;
     case 'save_score':
         handleSaveScore();
+        break;
+    case 'get_leaderboard':
+        handleGetLeaderboard();
         break;
     case 'get_user_scores':
         handleGetUserScores();
@@ -70,8 +88,113 @@ switch($action) {
         break;
 }
 
+// User registration
+function handleRegistration() {
+    $input = file_get_contents('php://input');
+    $data = json_decode($input, true);
+    
+    $username = isset($data['username']) ? trim($data['username']) : '';
+    $email = isset($data['email']) ? trim($data['email']) : '';
+    $password = isset($data['password']) ? $data['password'] : '';
+    
+    if (empty($username) || empty($email) || empty($password)) {
+        echo json_encode(['success' => false, 'message' => 'All fields are required']);
+        return;
+    }
+    
+    if (strlen($password) < 6) {
+        echo json_encode(['success' => false, 'message' => 'Password must be at least 6 characters']);
+        return;
+    }
+    
+    $conn = getDBConnection();
+    if (!$conn) {
+        echo json_encode(['success' => false, 'message' => 'Database connection failed']);
+        return;
+    }
+    
+    initializeDatabase($conn);
+    
+    // Check if user already exists
+    $stmt = $conn->prepare("SELECT id FROM users WHERE username = ? OR email = ?");
+    $stmt->bind_param("ss", $username, $email);
+    $stmt->execute();
+    $result = $stmt->get_result();
+    
+    if ($result->num_rows > 0) {
+        echo json_encode(['success' => false, 'message' => 'Username or email already exists']);
+        $stmt->close();
+        $conn->close();
+        return;
+    }
+    $stmt->close();
+    
+    // Hash password and create user
+    $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
+    $stmt = $conn->prepare("INSERT INTO users (username, email, password) VALUES (?, ?, ?)");
+    $stmt->bind_param("sss", $username, $email, $hashedPassword);
+    
+    if ($stmt->execute()) {
+        echo json_encode(['success' => true, 'message' => 'Registration successful']);
+    } else {
+        echo json_encode(['success' => false, 'message' => 'Registration failed']);
+    }
+    
+    $stmt->close();
+    $conn->close();
+}
 
-
+// User login
+function handleLogin() {
+    $input = file_get_contents('php://input');
+    $data = json_decode($input, true);
+    
+    $username = isset($data['username']) ? trim($data['username']) : '';
+    $password = isset($data['password']) ? $data['password'] : '';
+    
+    if (empty($username) || empty($password)) {
+        echo json_encode(['success' => false, 'message' => 'Username and password are required']);
+        return;
+    }
+    
+    $conn = getDBConnection();
+    if (!$conn) {
+        echo json_encode(['success' => false, 'message' => 'Database connection failed']);
+        return;
+    }
+    
+    initializeDatabase($conn);
+    
+    // Get user data
+    $stmt = $conn->prepare("SELECT id, username, email, password FROM users WHERE username = ? OR email = ?");
+    $stmt->bind_param("ss", $username, $username);
+    $stmt->execute();
+    $result = $stmt->get_result();
+    
+    if ($result->num_rows === 0) {
+        echo json_encode(['success' => false, 'message' => 'Invalid username or password']);
+        $stmt->close();
+        $conn->close();
+        return;
+    }
+    
+    $user = $result->fetch_assoc();
+    
+    if (password_verify($password, $user['password'])) {
+        // Return user data (without password)
+        unset($user['password']);
+        echo json_encode([
+            'success' => true, 
+            'message' => 'Login successful',
+            'user' => $user
+        ]);
+    } else {
+        echo json_encode(['success' => false, 'message' => 'Invalid username or password']);
+    }
+    
+    $stmt->close();
+    $conn->close();
+}
 
 // Save user score
 function handleSaveScore() {
