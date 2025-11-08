@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Math Master - Banana Math Game</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Fredoka+One&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <h1>Math Master</h1>
+                <div class="banana-icon">🍌</div>
+            </div>
+            <div class="player-info">
+                <div class="player-name">Player: <span id="player-name">Guest</span></div>
+                <div class="score">Score: <span id="score">0</span></div>
+                <div class="stage">Stage: <span id="stage">1</span></div>
+                <div class="hearts">Lives: <span id="hearts">❤️❤️❤️</span></div>
+                <div class="timer">Time: <span id="timer">30</span>s</div>
+            </div>
+        </header>
+
+        <main>
+            <div id="welcome-screen" class="screen active">
+                <div class="welcome-card">
+                    <h2>Welcome to Math Master!</h2>
+                    <p>Solve math problems with bananas in this fun educational game. Test your skills across multiple stages!</p>
+                    <div class="player-setup">
+                        <input type="text" id="name-input" placeholder="Enter your name">
+                        <div class="button-row">
+                            <button id="start-game" class="primary-btn">Start Game</button>
+                            <button id="view-leaderboard" class="secondary-btn">View Leaderboard</button>
+                        </div>
+                        <div class="mini-games-section">
+                            <h3>Mini Games</h3>
+                            <p>Play mini games to earn extra hearts and time!</p>
+                            <div class="button-row">
+                                <button id="play-banana-catch" class="mini-game-btn">🍌 Banana Catch</button>
+                                <button id="play-math-memory" class="mini-game-btn">🧠 Math Memory</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="game-screen" class="screen">
+                <div class="game-card">
+                    <div class="question-container">
+                        <h2 id="question-text">Loading question...</h2>
+                        <div id="banana-container"></div>
+                    </div>
+                    <div class="answer-container">
+                        <input type="number" id="answer-input" placeholder="Enter your answer">
+                        <div class="button-row">
+                            <button id="check-answer" class="primary-btn">Check Answer</button>
+                            <button id="exit-game" class="secondary-btn">Exit Game</button>
+                        </div>
+                    </div>
+                    <div id="feedback" class="feedback"></div>
+                </div>
+            </div>
+
+            <div id="stage-complete-screen" class="screen">
+                <div class="result-card">
+                    <div class="result-icon">🎉</div>
+                    <h2>Stage Complete!</h2>
+                    <p id="stage-result">You've completed this stage!</p>
+                    <div class="button-row">
+                        <button id="next-stage" class="primary-btn">Next Stage</button>
+                        <button id="view-leaderboard-stage" class="secondary-btn">View Leaderboard</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="game-complete-screen" class="screen">
+                <div class="result-card">
+                    <div class="result-icon">🏆</div>
+                    <h2>Congratulations!</h2>
+                    <p>You've completed all stages of Math Master!</p>
+                    <p id="final-score">Your final score: 0</p>
+                    <div class="button-row">
+                        <button id="play-again" class="primary-btn">Play Again</button>
+                        <button id="view-leaderboard-complete" class="secondary-btn">View Leaderboard</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="game-over-screen" class="screen">
+                <div class="result-card">
+                    <div class="result-icon">💔</div>
+                    <h2>Game Over!</h2>
+                    <p>You've run out of lives!</p>
+                    <p id="game-over-score">Your score: 0</p>
+                    <div class="button-row">
+                        <button id="restart-game" class="primary-btn">Play Again</button>
+                        <button id="view-leaderboard-gameover" class="secondary-btn">View Leaderboard</button>
+                    </div>
+                </div>
+            </div>
+
+           
+
+         
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
