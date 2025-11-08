@@ -114,7 +114,25 @@ function handleSaveScore() {
 }
 
 // Get leaderboard
-
+function handleGetLeaderboard() {
+    $conn = getDBConnection();
+    if (!$conn) {
+        echo json_encode(['success' => false, 'message' => 'Database connection failed']);
+        return;
+    }
+    
+    initializeDatabase($conn);
+    
+    $result = $conn->query("SELECT username, score, stage, game_date FROM leaderboard ORDER BY score DESC, stage DESC LIMIT 10");
+    $leaderboard = [];
+    
+    while ($row = $result->fetch_assoc()) {
+        $leaderboard[] = $row;
+    }
+    
+    echo json_encode(['success' => true, 'leaderboard' => $leaderboard]);
+    $conn->close();
+}
 
 // Get user scores
 function handleGetUserScores() {
@@ -229,5 +247,67 @@ function formatQuestion($apiData, $stage, $difficulty) {
 }
 
 // Function to generate a fallback question
-
+function generateFallbackQuestion($stage, $difficulty) {
+    switch($stage) {
+        case 1:
+            $num1 = rand(1, 10);
+            $num2 = rand(1, 10);
+            if (rand(0, 1)) {
+                $text = "$num1 + 🍌 = " . ($num1 + $num2);
+                $answer = $num2;
+            } else {
+                $text = ($num1 + $num2) . " - 🍌 = $num1";
+                $answer = $num2;
+            }
+            break;
+            
+        case 2:
+            $factor1 = rand(1, 5);
+            $factor2 = rand(1, 5);
+            if (rand(0, 1)) {
+                $text = "$factor1 × 🍌 = " . ($factor1 * $factor2);
+                $answer = $factor2;
+            } else {
+                $text = ($factor1 * $factor2) . " ÷ 🍌 = $factor1";
+                $answer = $factor2;
+            }
+            break;
+            
+        case 3:
+            $numerator = rand(1, 5);
+            $denominator = rand(2, 5);
+            $text = "🍌/$denominator = " . ($numerator/$denominator);
+            $answer = $numerator;
+            break;
+            
+        case 4:
+            $x = rand(1, 5);
+            $coefficient = rand(1, 3);
+            $constant = rand(1, 5);
+            $text = $coefficient . "🍌 + $constant = " . ($coefficient * $x + $constant);
+            $answer = $x;
+            break;
+            
+        case 5:
+            $a = rand(1, 5);
+            $b = rand(1, 5);
+            $c = rand(1, 5);
+            $text = "🍌 + $a × $b = " . ($a * $b + $c);
+            $answer = $c;
+            break;
+            
+        default:
+            $num1 = rand(1, 10);
+            $num2 = rand(1, 10);
+            $text = "$num1 + 🍌 = " . ($num1 + $num2);
+            $answer = $num2;
+            break;
+    }
+    
+    return [
+        'text' => $text,
+        'answer' => $answer,
+        'bananas' => $answer
+    ];
+}
 ?>
